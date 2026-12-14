@@ -100,7 +100,7 @@ SHA256SUMS
 
 ## GitHub Actions
 
-手动触发 `Build apps` workflow，传入 GGUF 直链，即可在 CI 构建：
+手动触发 `Build apps` workflow，传入 Release tag（默认 v0.1.0），即可在 CI 构建：
 
 ```text
 macOS .app
@@ -127,7 +127,7 @@ workflow 文件：`.github/workflows/build.yml`
 ## 对比测试与介绍
 
 - [同机对比测试报告](docs/Luna-Ultra-1214-comparison-report.md)
-- [知乎风格介绍文字](docs/Luna-Ultra-1214-zhihu-style-intro.md)
+- [项目介绍文字](docs/Luna-Ultra-1214-intro.md)
 
 ## 构建状态
 
