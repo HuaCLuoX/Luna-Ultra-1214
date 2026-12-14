@@ -207,9 +207,16 @@ The 3B Q4 model is about 1.8GB; the application footprint is roughly 2.5GB. Low-
 ## Open source
 
 - Source: [HuaCLuoX/Luna-Ultra-1214](https://github.com/HuaCLuoX/Luna-Ultra-1214)
-- License: Apache-2.0
-- Project code and released builds are provided under Apache-2.0
+- New project code and training code: Apache-2.0
+- Qwen2.5-3B-Instruct base weights, Luna-L1-Ultra-3B, Luna-Ultra-1214 v14 weights, and builds containing them: Qwen Research License (non-commercial only)
+- Base model source: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct
+- Commercial use of the Qwen base or its derivative weights requires a separate license from Alibaba Cloud
+- Distribution of the model/builds must include `LICENSE-QWEN-RESEARCH.txt` and `NOTICE`, and product documentation must retain "Improved using Qwen"
+- Comply with applicable export controls and the Rules of Use; commercial use is not permitted
+- Required attribution: *Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
 - Third-party components retain their own licenses: llama.cpp, Tauri, TimlMemBench
+
+**Improved using Qwen.**
 
 Model weights are not stored in Git; they are published as GitHub Releases.  
 Release assets include:

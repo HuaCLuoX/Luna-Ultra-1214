@@ -231,9 +231,16 @@ Android：arm64，8GB 内存，Android 11+
 ## 开源
 
 - 源码：[HuaCLuoX/Luna-Ultra-1214](https://github.com/HuaCLuoX/Luna-Ultra-1214)
-- 许可证：Apache-2.0
-- 模型权重和发布构建：随项目按 Apache-2.0 提供
+- 本项目新增代码与训练代码：Apache-2.0
+- Qwen2.5-3B-Instruct 底座、Luna-L1-Ultra-3B 与 Luna-Ultra-1214 v14 权重，以及包含权重的安装包：Qwen Research License，非商业用途
+- 底模来源：https://huggingface.co/Qwen/Qwen2.5-3B-Instruct
+- 商业使用 Qwen 底座或其衍生权重，需要向 Alibaba Cloud 单独申请授权
+- 随模型/构建分发时必须附带 `LICENSE-QWEN-RESEARCH.txt` 和 `NOTICE`，并在相关文档中保留 “Improved using Qwen”
+- 遵守适用的出口管制与 Rules of Use；许可证不允许商业使用
+- 必保留署名：*Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
 - 第三方组件保留各自许可证：llama.cpp、Tauri、TimlMemBench
+
+**Improved using Qwen.**
 
 模型权重不进 Git 仓库本体，放在 GitHub Releases。  
 Release 资产包含：

@@ -4,6 +4,8 @@
 
 **Status: work in progress.** 当前仓库先固定模型格式、界面和构建方向；跨平台二进制构建仍在进行。模型权重不放进 Git，放在 GitHub Releases。
 
+**Improved using Qwen.** 代码以 Apache-2.0 发布；Qwen2.5-3B-Instruct 底座及派生权重按 Qwen Research License 发布。
+
 ## UI 预览
 
 ![Luna app running on macOS](docs/app-chat-test3.png)
@@ -157,12 +159,17 @@ b5cc1ffccdcec415fd35b35f493c913cdf49d3f1a65d7e0399b0f8bec83c3d2d
 
 ## 许可
 
-- 本项目代码和本项目发布的模型权重/构建：Apache-2.0，见 `LICENSE`。
+- 本项目新增代码与训练代码：**Apache-2.0**，见 `LICENSE`。
+- Qwen2.5-3B-Instruct 底座、Luna-L1-Ultra-3B 与 Luna-Ultra-1214 v14 权重，以及包含权重的安装包：**Qwen Research License Agreement**，仅非商业用途；见 `LICENSE-QWEN-RESEARCH.txt` 和 `MODEL_LICENSE.md`。商业使用需要向 Alibaba Cloud 单独申请授权。
+- 底模来源：https://huggingface.co/Qwen/Qwen2.5-3B-Instruct
+- 必保留署名：*Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
+- 随模型/构建分发时必须附带 `LICENSE-QWEN-RESEARCH.txt` 和 `NOTICE`，并在相关文档中保留 “Improved using Qwen”。
+- 许可证禁止商业用途（“非商业”限于研究或评估）；商业使用需向 Alibaba Cloud 单独申请授权，并遵守适用的出口管制与 Rules of Use。
 - `llama.cpp`：MIT。
-- `Tauri`：Apache-2.0 / MIT。
+- `Tauri`：MIT / Apache-2.0。
 - TimlMemBench 数据：CC BY 4.0，见 `THIRD_PARTY_NOTICES.md`。
 
-> 第三方组件（llama.cpp、Tauri、TimlMemBench）保留各自许可证；本项目新增代码与发布构建按 Apache-2.0 提供。
+> 代码与模型权重不是同一个许可证：仓库代码 Apache-2.0 不覆盖 Qwen 底座或包含它的权重/构建。
 
 ## 当前不宣称
 

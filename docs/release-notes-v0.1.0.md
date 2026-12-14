@@ -2,7 +2,13 @@
 
 一个带有隐藏外部记忆的本地 3B 聊天应用。
 Model/runtime: llama.cpp + GGUF Q4_K_M + SQLite + BM25.
-License: Apache-2.0 (project code and released builds; third-party components keep their own licenses).
+License:
+- New project code / training code: Apache-2.0.
+- Qwen2.5-3B-Instruct base and Luna-Ultra-1214 weights / app builds containing them: Qwen Research License, non-commercial only.
+- Required attribution: "Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved."
+- Improved using Qwen.
+- Base model source: Qwen/Qwen2.5-3B-Instruct.
+- The Qwen Research License is non-commercial (research/evaluation only). Commercial use requires a separate license from Alibaba Cloud. The release includes LICENSE-QWEN-RESEARCH.txt, NOTICE, and MODEL_LICENSE.md; these must stay with redistributed copies.
 
 ## Downloads
 
