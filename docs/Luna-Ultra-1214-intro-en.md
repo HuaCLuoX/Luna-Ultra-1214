@@ -91,14 +91,14 @@ Test conditions: Apple M5 Pro, 64GB RAM, MLX; the same 40 Chinese TimlMemBench m
 | Luna-L1-Pro-1.5B | 1.5B | 0.422 | 15/40 | 167.0 tok/s |
 | Luna-L1-Ultra-3B base | 3B | 0.460 | 18/40 | 96.8 tok/s |
 | Luna-Ultra-1214 v11 | 3B | 0.339 | 9/40 | 105.6 tok/s |
-| **Luna v14 candidate** | **3B** | **0.523** | **22/40** | **109.0 tok/s** |
+| **Luna-Ultra-1214** | **3B** | **0.523** | **22/40** | **109.0 tok/s** |
 | Astra-2026-7B-4bit | 7B | 0.438 | 14/40 | 42.2 tok/s |
 | Astra-2026V1pro-14B-4bit | 14B | 0.434 | 16/40 | 18.1 tok/s |
 
 On this memory QA subset:
 
 ```text
-The 3B v14 candidate has higher memory F1 than the 7B and 14B controls
+The 3B Luna-Ultra-1214 has higher memory F1 than the 7B and 14B controls
 It generates at ~109 tok/s, about 2.6x the 7B control and 6x the 14B control
 ```
 
@@ -152,7 +152,7 @@ Accurate description:
 - The Android aarch64 debug APK launched on an Android 14 arm64 emulator and completed an identity reply.
 - The SQLite hidden-search code path was actually triggered in the macOS app and returned the correct old fact.
 
-### v14 candidate benchmark results
+### This model's benchmark results
 
 | Test | Result | Scope |
 | --- | --- | --- |
