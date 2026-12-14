@@ -100,7 +100,7 @@ SHA256SUMS
 
 ## GitHub Actions
 
-手动触发 `Build apps` workflow，传入 GGUF 直链，即可在 CI 构建：
+手动触发 `Build apps` workflow，传入 Release tag（默认 v0.1.0），即可在 CI 构建：
 
 ```text
 macOS .app
