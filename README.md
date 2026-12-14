@@ -128,6 +128,7 @@ workflow 文件：`.github/workflows/build.yml`
 
 - [同机对比测试报告](docs/Luna-Ultra-1214-comparison-report.md)
 - [项目介绍文字](docs/Luna-Ultra-1214-intro.md)
+- [English introduction](docs/Luna-Ultra-1214-intro-en.md)
 
 ## 构建状态
 
