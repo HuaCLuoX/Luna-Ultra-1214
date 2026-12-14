@@ -1,30 +1,51 @@
-# Luna-Ultra-1214 v0.1.0 — draft
+# Luna-Ultra-1214 v0.1.0
 
-Local long-memory 3B chat app for macOS, Android and iPhone/iPad.
+一个带有隐藏外部记忆的本地 3B 聊天应用。
 Model/runtime: llama.cpp + GGUF Q4_K_M + SQLite + BM25.
+License: Apache-2.0 (project code and released builds; third-party components keep their own licenses).
 
-## Assets
+## Downloads
 
-- `Luna-Ultra-1214-macOS.zip` — Apple Silicon macOS app, model inside.
-- `Luna-Ultra-1214-Android-debug.apk.part00` + `.part01` — split Android aarch64 debug APK.
-- `Luna-Ultra-1214-Q4_K_M.gguf` — standalone GGUF.
-- `Luna-Ultra-1214-iOS-Xcode-project.zip` — Xcode project; model not bundled in this archive.
-- `SHA256SUMS`.
+因 GitHub 上传链路容易对大文件断开，所有大文件按 100MB 分卷。
 
-Reassemble Android APK:
+macOS app：
 
 ```bash
-cat Luna-Ultra-1214-Android-debug.apk.part00 Luna-Ultra-1214-Android-debug.apk.part01 > Luna-Ultra-1214-Android-debug.apk
+cat Luna-Ultra-1214-macOS.zip.part* > Luna-Ultra-1214-macOS.zip
 ```
+
+Android debug APK：
+
+```bash
+cat Luna-Ultra-1214-Android-debug.apk.part* \
+    Luna-Ultra-1214-Android-debug.apk.tail* \
+    > Luna-Ultra-1214-Android-debug.apk
+```
+
+Standalone GGUF：
+
+```bash
+cat Luna-Ultra-1214-Q4_K_M.gguf.part* > Luna-Ultra-1214-Q4_K_M.gguf
+```
+
+iOS Xcode project and SHA256SUMS are single files.
 
 ## Signing
 
-- Mac app: unsigned local app.
-- Android: debug signed, side-load only.
-- iOS/iPad: build with Xcode or CI; free personal signing for own devices.
+- macOS: unsigned local app.
+- Android: debug signed, sideload only.
+- iOS/iPad: open the Xcode project and use a free personal Apple ID team for your own devices, or CI.
 
-## License
+## Benchmark
 
-Repository code is Apache-2.0. Model weights are derived from Luna-L1-Ultra-3B; confirm
-the base model's redistribution terms before publishing this release. This
-release is kept as a draft until that is confirmed.
+见仓库：
+
+- `docs/Luna-Ultra-1214-comparison-report.md`
+- `docs/Luna-Ultra-1214-zhihu-style-intro.md`
+
+## Known limits
+
+- Not native 1M attention.
+- Raw-native Supersede remains 0.
+- Multi-evidence and temporal-state tasks are not fully solved.
+- iOS/iPad not locally compiled (no full Xcode on build machine).
