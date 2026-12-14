@@ -9,6 +9,9 @@ use tauri::{Manager, State};
 const SYSTEM_QUERY: &str = "你是 Luna，一个本地长期记忆聊天助手。当前对话已经足够回答时直接自然回答；需要当前上下文之外的旧事时，只输出 <search>关键词</search>，先在全部外部记忆中查找，不要立即说不知道。";
 const SYSTEM_IDENTITY: &str = "你是 Luna-Ultra-1214，由 Stellae Vanae 制作的本地轻量模型。被问身份时只输出「我是 Luna-Ultra-1214，由 Stellae Vanae 制作的本地轻量模型。」；不要输出搜索动作。";
 const SYSTEM_READER: &str = "你是 Luna。只根据检索片段回答，保留实体、时间和当前状态；不同时间的片段不要混为同一状态。证据确实不足时输出 <ABSTAIN>，否则直接回答问题。";
+const SYSTEM_CALCULATION: &str = "你是 Luna。对纯算术或数学计算题直接计算并简洁回答。这类问题不需要用户旧记忆，不要输出搜索动作或 <search> 标签。";
+const SYSTEM_CHAT: &str = "你是 Luna，一个本地中文助手。自然、简洁地回答，不要假装自己联网。";
+const SYSTEM_FALLBACK: &str = "你是 Luna，由 Stellae Vanae 制作的本地轻量聊天助手。刚才的外部记忆检索没有找到相关证据。闲聊、身份、常识和数学问题直接回答；如果问题必须依赖用户的旧记录，不要编造，明确说明没有找到相关记忆。";
 
 struct AppState {
     engine: Mutex<Engine>,
@@ -145,9 +148,30 @@ fn chat(state: State<'_, AppState>, session: String, message: String) -> std::re
         recent(&conn, &session, 10).map_err(|e| e.to_string())?
     };
     let engine = state.engine.lock().map_err(|e| e.to_string())?;
-    let is_identity = message.contains("你叫什么") || message.contains("你是谁") || message.contains("你的名字") || message.contains("介绍一下你自己");
+    let identity_query = message.to_lowercase();
+    let is_identity = [
+        "你叫什么",
+        "你是谁",
+        "你的名字",
+        "介绍一下你自己",
+        "你是什么模型",
+        "什么模型",
+        "哪个模型",
+        "你是哪个模型",
+        "who are you",
+        "what model",
+        "your name",
+        "introduce yourself",
+    ]
+    .iter()
+    .any(|k| identity_query.contains(k));
+    let is_calculation = Regex::new(r"\d+\s*(?:\+|×|÷|\*|/|-)\s*\d+")
+        .map(|re| re.is_match(&message))
+        .unwrap_or(false);
     let mut answer = if is_identity {
         engine.generate(SYSTEM_IDENTITY, &message, 80).map_err(|e| e.to_string())?
+    } else if is_calculation {
+        engine.generate(SYSTEM_CALCULATION, &message, 120).map_err(|e| e.to_string())?
     } else {
         let router_user = if recent_text.is_empty() { message.clone() } else { format!("{recent_text}\n用户：{message}") };
         let router = engine.generate(SYSTEM_QUERY, &router_user, 128).map_err(|e| e.to_string())?;
@@ -155,16 +179,28 @@ fn chat(state: State<'_, AppState>, session: String, message: String) -> std::re
             let conn = state.db.lock().map_err(|e| e.to_string())?;
             let hits = search_docs(&conn, &query, 5).map_err(|e| e.to_string())?;
             if hits.is_empty() {
-                sanitize(&router)
+                // The router asked for memory, but there was no evidence.
+                // Answer normally if possible; never fall through to the old
+                // canned "我在。" reply.
+                engine.generate(SYSTEM_FALLBACK, &router_user, 160).map_err(|e| e.to_string())?
             } else {
                 let snippets = hits.iter().enumerate().map(|(i, d)| format!("[{}] {}：{}", i + 1, d.speaker, d.text)).collect::<Vec<_>>().join("\n");
                 let reader_user = format!("问题：{message}\n\n检索片段：\n{snippets}");
                 engine.generate(SYSTEM_READER, &reader_user, 160).map_err(|e| e.to_string())?
             }
-        } else { sanitize(&router) }
+        } else {
+            let direct = sanitize(&router);
+            if direct.is_empty() {
+                engine.generate(SYSTEM_CHAT, &router_user, 160).map_err(|e| e.to_string())?
+            } else {
+                direct
+            }
+        }
     };
     answer = sanitize(&answer);
-    if answer.is_empty() { answer = "我在。".into(); }
+    if answer.is_empty() || answer.eq_ignore_ascii_case("<ABSTAIN>") {
+        answer = "我查了现有记忆，没有找到足够相关的记录。".into();
+    }
     let conn = state.db.lock().map_err(|e| e.to_string())?;
     add_turn(&conn, &session, &message, &answer).map_err(|e| e.to_string())?;
     Ok(answer)
