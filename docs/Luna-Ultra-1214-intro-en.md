@@ -86,28 +86,29 @@ The search action is part of the model's behavior, not a generic search API wrap
 
 Test conditions: Apple M5 Pro, 64GB RAM, MLX; the same 40 Chinese TimlMemBench memory questions; identical memory items directly placed in each prompt, without external retrieval; measuring memory reading and answer quality.
 
+Comparison rows use original base weights, not local fine-tuned versions; Luna-Ultra-1214 is this project's model.
+
 | Model | Parameters | Memory F1 | F1>=0.5 | Output speed |
 | --- | ---: | ---: | ---: | ---: |
-| Luna-L1-Pro-1.5B | 1.5B | 0.422 | 15/40 | 167.0 tok/s |
-| Luna-L1-Ultra-3B base | 3B | 0.460 | 18/40 | 96.8 tok/s |
-| Luna-Ultra-1214 v11 | 3B | 0.339 | 9/40 | 105.6 tok/s |
-| **Luna v14 candidate** | **3B** | **0.523** | **22/40** | **109.0 tok/s** |
-| Astra-2026-7B-4bit | 7B | 0.438 | 14/40 | 42.2 tok/s |
-| Astra-2026V1pro-14B-4bit | 14B | 0.434 | 16/40 | 18.1 tok/s |
+| Qwen2.5-1.5B-Instruct | 1.5B | 0.387 | 15/40 | 225.8 tok/s |
+| Qwen2.5-3B-Instruct | 3B | 0.343 | 4/40 | 122.9 tok/s |
+| Luna-Ultra-1214 | 3B | **0.523** | **22/40** | **121.5 tok/s** |
+| Qwen2.5-7B-Instruct | 7B | 0.400 | 10/40 | 63.6 tok/s |
+| Hermes-4-14B-abliterated | 14B | 0.277 | 3/40 | 32.1 tok/s |
 
 On this memory QA subset:
 
 ```text
-The 3B v14 candidate has higher memory F1 than the 7B and 14B controls
-It generates at ~109 tok/s, about 2.6x the 7B control and 6x the 14B control
+The 3B Luna-Ultra-1214 has higher memory F1 than the original Qwen2.5 and Hermes-4 controls
+It generates at ~121.5 tok/s, about 1.9x Qwen2.5-7B and 3.8x Hermes-4-14B
 ```
 
-This does not mean "3B beats 7B/14B everywhere":
+This does not mean "3B beats every 7B/14B model everywhere":
 
 ```text
 Only 40 questions
 One memory QA subset
-The 7B/14B controls were not trained for this project's memory task
+The comparison models were not trained for this project's memory task
 F1 is a proxy, not a full official evaluation
 ```
 
@@ -152,7 +153,7 @@ Accurate description:
 - The Android aarch64 debug APK launched on an Android 14 arm64 emulator and completed an identity reply.
 - The SQLite hidden-search code path was actually triggered in the macOS app and returned the correct old fact.
 
-### v14 candidate benchmark results
+### This model's benchmark results
 
 | Test | Result | Scope |
 | --- | --- | --- |
