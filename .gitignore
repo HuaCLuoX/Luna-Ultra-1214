@@ -1,0 +1,19 @@
+models/*.gguf
+models/*.bin
+node_modules/
+target/
+dist/
+.DS_Store
+*.log
+src-tauri/resources/*.gguf
+src-tauri/resources/model.gguf
+src-tauri/target/
+docs/app-chat-test*.png
+# bundled model copies and generated build output
+src-tauri/gen/android/app/src/main/assets/resources/*.gguf
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/.idea/
+src-tauri/gen/android/local.properties
+src-tauri/resources/model.gguf
+release-assets/

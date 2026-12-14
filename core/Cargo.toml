@@ -1,0 +1,17 @@
+[package]
+name = "luna-core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "luna_core"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+llama-cpp-2 = { version = "0.1.161", features = ["metal"] }
+
+[target.'cfg(not(any(target_os = "macos", target_os = "ios")))'.dependencies]
+llama-cpp-2 = "0.1.161"
