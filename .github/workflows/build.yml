@@ -3,9 +3,10 @@ name: Build apps
 on:
   workflow_dispatch:
     inputs:
-      model_url:
-        description: Direct URL to Luna-Ultra-1214 Q4_K_M GGUF
-        required: true
+      release_tag:
+        description: Release tag containing split GGUF model assets
+        required: false
+        default: v0.1.0
         type: string
 
 jobs:
@@ -20,9 +21,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: pnpm install
       - name: Download model
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p src-tauri/resources
-          curl -L --fail "${{ inputs.model_url }}" -o src-tauri/resources/model.gguf
+          mkdir -p src-tauri/resources /tmp/luna-model
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-Ultra-1214-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
+          cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - run: pnpm tauri build --bundles app
       - uses: actions/upload-artifact@v4
         with:
@@ -46,9 +50,12 @@ jobs:
           sdkmanager "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0"
       - run: pnpm install
       - name: Download model
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p src-tauri/resources
-          curl -L --fail "${{ inputs.model_url }}" -o src-tauri/resources/model.gguf
+          mkdir -p src-tauri/resources /tmp/luna-model
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-Ultra-1214-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
+          cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - name: Build Android debug APK
         run: pnpm tauri android build --debug --apk --target aarch64
         env:
@@ -72,7 +79,10 @@ jobs:
       - run: brew install xcodegen
       - run: pnpm install
       - name: Download model
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p src-tauri/resources
-          curl -L --fail "${{ inputs.model_url }}" -o src-tauri/resources/model.gguf
+          mkdir -p src-tauri/resources /tmp/luna-model
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-Ultra-1214-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
+          cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - run: pnpm tauri ios build --debug --target aarch64-sim
