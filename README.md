@@ -124,6 +124,11 @@ workflow 文件：`.github/workflows/build.yml`
 
 详见 [docs/memory-search-test.md](docs/memory-search-test.md)。
 
+## 对比测试与介绍
+
+- [同机对比测试报告](docs/Luna-Ultra-1214-comparison-report.md)
+- [知乎风格介绍文字](docs/Luna-Ultra-1214-zhihu-style-intro.md)
+
 ## 构建状态
 
 - [x] v14 转为 GGUF

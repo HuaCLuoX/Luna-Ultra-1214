@@ -17,3 +17,5 @@ src-tauri/gen/android/.idea/
 src-tauri/gen/android/local.properties
 src-tauri/resources/model.gguf
 release-assets/
+
+release-split/
