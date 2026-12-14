@@ -1,0 +1,78 @@
+name: Build apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_url:
+        description: Direct URL to Luna-Ultra-1214 Q4_K_M GGUF
+        required: true
+        type: string
+
+jobs:
+  macOS:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: {version: 11}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: pnpm}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install
+      - name: Download model
+        run: |
+          mkdir -p src-tauri/resources
+          curl -L --fail "${{ inputs.model_url }}" -o src-tauri/resources/model.gguf
+      - run: pnpm tauri build --bundles app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luna-Ultra-1214-macOS
+          path: src-tauri/target/release/bundle/macos/Luna-Ultra-1214.app
+
+  Android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: {version: 11}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: pnpm}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: aarch64-linux-android}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+      - run: |
+          sdkmanager "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0"
+      - run: pnpm install
+      - name: Download model
+        run: |
+          mkdir -p src-tauri/resources
+          curl -L --fail "${{ inputs.model_url }}" -o src-tauri/resources/model.gguf
+      - name: Build Android debug APK
+        run: pnpm tauri android build --debug --apk --target aarch64
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/23.2.8568313
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luna-Ultra-1214-Android
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+
+  iOSSimulator:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: {version: 11}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: pnpm}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: aarch64-apple-ios-sim}
+      - run: brew install xcodegen
+      - run: pnpm install
+      - name: Download model
+        run: |
+          mkdir -p src-tauri/resources
+          curl -L --fail "${{ inputs.model_url }}" -o src-tauri/resources/model.gguf
+      - run: pnpm tauri ios build --debug --target aarch64-sim
