@@ -45,9 +45,14 @@ jobs:
         with: {targets: aarch64-linux-android}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
-      - uses: android-actions/setup-android@v3
-      - run: |
-          sdkmanager "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK packages
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          SDK="$ANDROID_SDK_ROOT"
+          yes | "$SDK/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/cmdline-tools/16.0/bin/sdkmanager" "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -20
       - run: pnpm install
       - name: Download model
         env:
