@@ -35,6 +35,10 @@ jobs:
 
   Android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      NDK_HOME: /usr/local/lib/android/sdk/ndk/23.2.8568313
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -46,13 +50,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - name: Install Android SDK packages
-        env:
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           SDK="$ANDROID_SDK_ROOT"
-          yes | "$SDK/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          "$SDK/cmdline-tools/16.0/bin/sdkmanager" "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -20
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -path '*/bin/sdkmanager' -type f 2>/dev/null | head -1)"
+          echo "sdkmanager: $SDKMANAGER"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -20
       - run: pnpm install
       - name: Download model
         env:
@@ -63,9 +67,6 @@ jobs:
           cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - name: Build Android debug APK
         run: pnpm tauri android build --debug --apk --target aarch64
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
-          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/23.2.8568313
       - uses: actions/upload-artifact@v4
         with:
           name: Luna-Ultra-1214-Android
