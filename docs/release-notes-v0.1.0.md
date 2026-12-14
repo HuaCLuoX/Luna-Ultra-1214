@@ -41,7 +41,7 @@ iOS Xcode project and SHA256SUMS are single files.
 见仓库：
 
 - `docs/Luna-Ultra-1214-comparison-report.md`
-- `docs/Luna-Ultra-1214-zhihu-style-intro.md`
+- `docs/Luna-Ultra-1214-intro.md`
 
 ## Known limits
 
@@ -49,3 +49,6 @@ iOS Xcode project and SHA256SUMS are single files.
 - Raw-native Supersede remains 0.
 - Multi-evidence and temporal-state tasks are not fully solved.
 - iOS/iPad not locally compiled (no full Xcode on build machine).
+
+
+Benchmark caveat: the speed/memory numbers were measured on one Apple M5 Pro 64GB with MLX and specific model/runtime versions. Other devices, quantization formats, backends or model batches may differ.
