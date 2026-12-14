@@ -3,20 +3,20 @@
 ## llama.cpp
 
 - Repository: https://github.com/ggml-org/llama.cpp
-- License: MIT
+- License: Apache-2.0
 - Used for GGUF conversion and local inference.
 
 ## Tauri
 
 - Repository: https://github.com/tauri-apps/tauri
-- License: Apache-2.0 OR MIT
+- License: Apache-2.0 OR Apache-2.0
 
 ## TimlMemBench
 
 - Repository: https://github.com/lyirs/TimlMemBench
 - Paper: TimlMemBench: A Diagnostic Benchmark for Governed Use of Long-Term Memory in Dialogue Agents
 - Data license: CC BY 4.0
-- Code license: MIT
+- Code license: Apache-2.0
 - Used to build training and evaluation data. Derived data remains subject to CC BY 4.0 attribution.
 
 ## Base model

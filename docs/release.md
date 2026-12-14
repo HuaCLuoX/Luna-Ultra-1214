@@ -30,7 +30,7 @@ See `SHA256SUMS`.
 Confirm that the Luna-L1-Ultra-3B base model license permits redistribution.
 If not, publish source code and conversion scripts only. `Luna-Ultra-1214`
 weights are derived from the base model and are not automatically covered by
-this repository's MIT code license.
+this repository's Apache-2.0 code license.
 
 ## GitHub upload limits
 

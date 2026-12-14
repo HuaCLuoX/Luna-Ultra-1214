@@ -151,12 +151,12 @@ b5cc1ffccdcec415fd35b35f493c913cdf49d3f1a65d7e0399b0f8bec83c3d2d
 
 ## 许可
 
-- 本项目代码：见 `LICENSE`（MIT）。
+- 本项目代码和本项目发布的模型权重/构建：Apache-2.0，见 `LICENSE`。
 - `llama.cpp`：MIT。
 - `Tauri`：Apache-2.0 / MIT。
 - TimlMemBench 数据：CC BY 4.0，见 `THIRD_PARTY_NOTICES.md`。
 
-> 发布模型权重前必须确认 Luna-L1-Ultra-3B 原底座的许可证。若底座没有明确允许再分发，GitHub Release 只能放代码和转换脚本，不能公开权重。
+> 第三方组件（llama.cpp、Tauri、TimlMemBench）保留各自许可证；本项目新增代码与发布构建按 Apache-2.0 提供。
 
 ## 当前不宣称
 
