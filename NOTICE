@@ -1,0 +1,16 @@
+Luna-1215
+
+Copyright 2026 Stellae Vanae
+
+Qwen attribution notice (required by the Qwen Research License Agreement):
+
+"Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved."
+
+Base model: Qwen/Qwen2.5-3B-Instruct
+Model lineage: Qwen2.5-3B-Instruct -> Luna-L1-Ultra-3B -> Luna-Ultra-1214 (v14) -> Luna-1215
+Model weights: Qwen Research License Agreement (non-commercial; commercial use requires a separate license from Alibaba Cloud).
+
+Improved using Qwen.
+
+Base model source: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct
+Qwen Research License: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE

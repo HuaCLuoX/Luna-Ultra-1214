@@ -1,239 +1,143 @@
-# Luna-Ultra-1214
+# Luna-1215
 
-> A local 3B chat model with a hidden retrieval layer and SQLite long-term memory.
+> A local 3B chat model with hidden retrieval and SQLite/FTS5 long-term memory.
+> Repository slug: `Luna-Ultra-1214` (historical name).
 
 ## What it is not
 
 ```text
-Not a native 1M-context model
+Not a native 1M-token context model
 Not long-term memory baked into the weights
 Not a general-purpose search tool
-Not a memory-management console for the user
+Not a model with the same daily-chat quality as Qwen2.5-3B
 ```
 
 ## What it is
 
 ```text
-A 3B local chat model that still chats normally
-A hidden search layer controlled by the model
-A persistent SQLite long-term memory
-A chat interface that never shows <search> tags to the user
+A local 3B chat model that still works for ordinary conversation
+A retrieval layer controlled by the model
+Persistent SQLite + FTS5 external memory
+A chat interface that never exposes <search> tags
+A retrieval system tested at 1,000,000 memory records
 ```
 
-A user talks normally:
+A user talks normally. When old memory is outside the recent window, the model decides whether to search.
 
 ```text
-User: Where did I put Lin Zhou's old pocket watch?
+User: Where did I leave Lin Zhou's old pocket watch?
 Luna: In the study in Linchuan.
 ```
 
 Behind the scenes:
 
 ```text
-The model decides to search
--> generates search keywords
--> queries SQLite / BM25
--> reads old snippets
--> answers with the 3B reader
+model decides that a search is needed
+-> model writes a search query
+-> SQLite/FTS5 retrieves old snippets
+-> Reader answers from the snippets
+-> the final answer hides the retrieval steps
 ```
 
-The context is not extended by forcing a 1M attention window.  
-The model's native context stays bounded; the external memory can keep growing.
+## Why external memory
 
-## Theory being tested
+A 3B model cannot absorb hundreds of thousands of tokens:
 
-This project is not about forcing a 3B model to attend to 1M tokens. It tests a different route:
+```text
+not enough memory
+not enough training length
+long-context information is easily lost at this model size
+```
 
-> Long-term memory does not have to live inside the attention window. Put old memories in an external database, teach the model when to search, what to search for, and how to answer from retrieved snippets. The model remains a chat model.
+Luna-1215 splits memory into two layers:
 
-Working assumptions:
+```text
+Native context: configured maximum 32,768 (current training window 2K)
+Older-than-window memory: local SQLite + FTS5, retrieved internally when needed
+```
 
-1. The model keeps a bounded native context (position limit 32K; current training window 2K).
-2. History beyond that window is stored in SQLite external memory rather than forced into the prompt.
-3. When needed, the model emits a hidden search action; the system retrieves old memories and returns them to the model for reading.
-4. The user only sees a normal chat reply, never the search tag or database operations.
-5. If the approach works, the same 3B model can handle longer history as external memory grows, without baking all memory into the weights.
-
-The important point is not "shipping a search tool". The model itself must own:
+The point is not a generic RAG wrapper. The model itself is trained to:
 
 ```text
 decide whether to search
-generate the query
+write the search query
 read the retrieved snippets
-decide how to answer
+answer from the evidence
 ```
 
-## Why this route
+## Current measurements
 
-A 3B model cannot realistically consume hundreds of thousands of tokens directly:
+Machine: Apple M5 Pro, 64GB. Single-machine results only.
+
+### Daily chat
+
+20 general Chinese prompts, one neutral system prompt, Qwen2.5-7B as a 1-5 judge:
+
+| Model | Judge score | Tag leakage |
+| --- | ---: | ---: |
+| Qwen2.5-3B-Instruct | 4.45 | 0/20 |
+| Qwen2.5-7B-Instruct | 4.30 | 0/20 |
+| Hermes-4-14B-abliterated | 4.10 | 20/20 |
+| Luna-1215 | 3.75 | 0/20 |
+| v14 | 1.40 | 9/20 |
+
+The judge is one of the Qwen2.5-7B baselines; n=20. This is not a human evaluation and does not measure multi-turn stability.
+
+### 40-question memory QA
+
+The same TimlMemBench Chinese questions, memory items placed directly in the prompt (no external retrieval):
+
+| Model | Memory F1 | F1≥0.5 |
+| --- | ---: | ---: |
+| v14 | 0.520 | 22/40 |
+| Luna-1215 | 0.485 | 21/40 |
+| Qwen2.5-7B-Instruct | 0.400 | 10/40 |
+| Qwen2.5-3B-Instruct | 0.343 | 4/40 |
+| Hermes-4-14B-abliterated | 0.277 | 3/40 |
+
+### Long-term memory
 
 ```text
-memory / VRAM is insufficient
-training length is insufficient
-small models lose information in ultra-long contexts
+Official BM25 engine:
+  100,000 records: top-1 20/20, after restart 20/20, p50 ~443ms
+  1,000,000 records: top-1 20/20, after restart 20/20, p50 ~4.9s
+  1,000,000-record DB: ~6.09GB
+
+Current app FTS5 persistent index:
+  1,000,000 records: top-1 20/20, DB ~616MB, query p50 ~1.3s
 ```
 
-So Luna-Ultra-1214 splits memory into two layers:
+`1,000,000` means records, not tokens. At ~62.7 tokens/record in the synthetic corpus, 1M tokens is roughly 16k records; 100k records is roughly 6.27M tokens.
 
-```text
-Native context: 32K position limit (current training window 2K)
-Out-of-window memory: local SQLite, retrieved internally by the model when needed
-```
-
-The search action is part of the model's behavior, not a generic search API wrapper.
-
-## Same-machine comparison
-
-Test conditions: Apple M5 Pro, 64GB RAM, MLX; the same 40 Chinese TimlMemBench memory questions; identical memory items directly placed in each prompt, without external retrieval; measuring memory reading and answer quality.
-
-| Model | Parameters | Memory F1 | F1>=0.5 | Output speed |
-| --- | ---: | ---: | ---: | ---: |
-| Luna-L1-Pro-1.5B | 1.5B | 0.422 | 15/40 | 167.0 tok/s |
-| Luna-L1-Ultra-3B base | 3B | 0.460 | 18/40 | 96.8 tok/s |
-| Luna-Ultra-1214 v11 | 3B | 0.339 | 9/40 | 105.6 tok/s |
-| **Luna-Ultra-1214** | **3B** | **0.523** | **22/40** | **109.0 tok/s** |
-| Astra-2026-7B-4bit | 7B | 0.438 | 14/40 | 42.2 tok/s |
-| Astra-2026V1pro-14B-4bit | 14B | 0.434 | 16/40 | 18.1 tok/s |
-
-On this memory QA subset:
-
-```text
-The 3B Luna-Ultra-1214 has higher memory F1 than the 7B and 14B controls
-It generates at ~109 tok/s, about 2.6x the 7B control and 6x the 14B control
-```
-
-This does not mean "3B beats 7B/14B everywhere":
-
-```text
-Only 40 questions
-One memory QA subset
-The 7B/14B controls were not trained for this project's memory task
-F1 is a proxy, not a full official evaluation
-```
-
-> Test scope: these results come from one Apple M5 Pro 64GB machine, MLX, and specific model/runtime versions. Other devices, memory sizes, quantization formats, inference backends, or model batches may produce different results.
-
-Full test details:
-
-- [Comparison report](Luna-Ultra-1214-comparison-report.md)
-
-## Context and memory length
-
-| Item | Luna-Ultra-1214 |
-| --- | --- |
-| Architecture | Qwen2, 3B, 4-bit |
-| Weights | ~1.6GB, MLX / GGUF Q4_K_M |
-| Native position limit | 32,768 (config) |
-| Training length | 2K |
-| Native context | 32K position limit (current training window 2K) |
-| Out-of-window memory | SQLite + BM25, tested to 100,000 synthetic records |
-
-Record-count note: 100,000 is the number of memory records, not a token count. The earlier 10,000-record test was roughly 1M-token scale. No 1,000,000-record test has been run.
-
-100,000-record retrieval result:
-
-```text
-Top-1 retrieval: 20/20
-After restart: 20/20
-Query p50: ~459ms
-```
-
-This is external memory retrieval, not an attention-window extension.  
-Accurate description:
-
-> Luna-Ultra-1214 is a 3B chat model with scalable external memory, not a native 1M-context model.
-
-## Verified results
-
-### Mechanism
-
-- Hidden search was verified in the macOS app: an old fact was placed outside the last 10 messages, 12 newer filler messages were inserted, and the app still answered: "in the study in Linchuan".
-- Model identity, ordinary chat, and SQLite conversation storage were verified in the macOS app.
-- The Android aarch64 debug APK launched on an Android 14 arm64 emulator and completed an identity reply.
-- The SQLite hidden-search code path was actually triggered in the macOS app and returned the correct old fact.
-
-### This model's benchmark results
-
-| Test | Result | Scope |
-| --- | --- | --- |
-| TimlMemBench dev | 64.7% (133 questions) | offline heuristic |
-| TimlMemBench holdout answerable | 58.1% (117 questions) | offline heuristic |
-| Strict chat regression | 7/7 | function, routing, hidden tags |
-| v14 test suite | 65 passed | 1 skipped due missing base model |
-| Official test suite | 16 passed | official release validation |
-| 10,000 synthetic memory records | top-1 20/20 | retrieval test |
-| 100,000 synthetic memory records | top-1 20/20; after restart 20/20 | retrieval test |
-
-### Built artifacts
-
-- macOS: Tauri 2 + Rust + llama.cpp + SQLite; built and verified.
-- Android: aarch64 debug APK; built and verified on an Android 14 arm64 emulator.
-- iOS / iPad: Xcode project generated; not compiled locally because full Xcode is unavailable.
-- GitHub Actions: macOS / Android / iOS Simulator build workflow is configured.
-
-### Not yet verified
-
-```text
-No 1,000,000-record memory test
-No full 979-question official TimlMemBench run
-The native 32K window has not been benchmarked end-to-end on its own
-iOS/iPad has not been compiled on a local device
-Raw-native Supersede, multi-evidence and temporal-state cases are not fully solved
-```
+Full methodology: [comparison report](Luna-Ultra-1214-comparison-report.md).
 
 ## Engineering status
 
-```text
-macOS: Tauri 2 + Rust + llama.cpp + SQLite, built and verified
-Android: aarch64 debug APK, verified on an Android 14 arm64 emulator
-iPhone / iPad: Xcode project generated; requires Xcode or GitHub Actions
-GitHub Actions: configured for macOS / Android / iOS Simulator builds
-```
+- macOS app built and verified; model loaded as GGUF.
+- Hidden search regression covers ordinary chat, recent memory, retrieval outside the recent window, evidence, and restart retrieval.
+- The model decides when to search; search tags are hidden.
+- Identity, arithmetic, ordinary chat, and recent context are handled separately.
+- Output guards reject exact echo and unsupported "you just said..." claims.
+- The app's memory layer is a persistent SQLite FTS5 index.
 
-The app loads the GGUF model through llama.cpp; it does not load an external model from LM Studio.  
-On Android, the model is copied from the APK asset to the app data directory and then loaded.
+## Known limitations
 
-Suggested minimum requirements:
+- Android/iOS have not been rebuilt with Luna-1215.
+- 1M is external memory records, not native 1M-token context.
+- Daily chat naturalness is lower than Qwen2.5-3B/7B.
+- The 40-question memory test is small.
+- Output guards mitigate model failures; they do not fix them.
 
-```text
-macOS: Apple Silicon, 16GB RAM
-iPhone / iPad: 8GB RAM, iOS 17+
-Android: arm64, 8GB RAM, Android 11+
-```
+## Bottom line
 
-The 3B Q4 model is about 1.8GB; the application footprint is roughly 2.5GB. Low-memory devices still need real-device testing.
+Luna-1215 trades some daily-chat quality for hidden search, memory reading, and 1M-record external memory.
 
-## Open source
+It is a working, testable local memory engineering release, not a finished long-term-memory product and not a model that beats Qwen2.5-3B at chat.
 
-- Source: [HuaCLuoX/Luna-Ultra-1214](https://github.com/HuaCLuoX/Luna-Ultra-1214)
-- License: Apache-2.0
-- Project code and released builds are provided under Apache-2.0
-- Third-party components retain their own licenses: llama.cpp, Tauri, TimlMemBench
+## License
 
-Model weights are not stored in Git; they are published as GitHub Releases.  
-Release assets include:
-
-```text
-macOS app zip
-Android APK (split assets)
-GGUF Q4_K_M
-iOS Xcode project
-SHA256SUMS
-```
-
-## Current limits
-
-```text
-Raw-native Supersede remains 0
-Some long-term-memory governance axes remain weak
-Basic multi-evidence tasks still fail
-Current scoring uses an offline heuristic
-Query latency grows after 100k records
-iOS/iPad has not been compiled locally
-```
-
-It is a runnable, testable engineering version, not a claim that long-term memory is completely solved.
-
-## One line
-
-**Luna-Ultra-1214 is not a model with a longer forced context: it is a 3B chat model that goes and finds its own older memories.**
+- New code and training code: Apache-2.0.
+- Qwen2.5-3B-Instruct base, Luna-L1-Ultra-3B, and Luna-1215 weights and builds containing them: Qwen Research License Agreement, non-commercial only.
+- Commercial use of Qwen base or derivative weights requires a separate license from Alibaba Cloud.
+- Required notice: *Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
+- **Improved using Qwen.**

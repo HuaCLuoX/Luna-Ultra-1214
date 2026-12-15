@@ -4,10 +4,13 @@
 
 ```text
 User message
-  -> SQLite recent turns
+  -> read recent turns (excluding fallback noise)
+  -> model decides whether old memory is needed
   -> model emits hidden <search> keywords
-  -> SQLite + BM25 over old history
-  -> model reads retrieved snippets + recent turns
+  -> SQLite + FTS5 retrieves old snippets
+  -> Reader answers from snippets
+  -> fallback to neutral chat if Reader abstains
+  -> output guard rejects echo / unsupported "you just said..." claims
   -> answer shown to user
 ```
 
@@ -16,32 +19,41 @@ The user never sees `<search>` or memory DB details.
 ## Memory model
 
 - Raw dialogue turns are append-only.
-- The hidden search index is persisted SQLite (BM25).
-- Raw history is never deleted by summaries.
-- v14 layered memory is the reference behavior; the Rust core will port it incrementally.
-- The current Python v14 runtime is a reference implementation, not the mobile deployment target.
+- The hidden search index is a persistent SQLite FTS5 virtual table (`docs_fts`).
+- Chinese text is tokenized into unigrams+bigrams; ASCII words are lowercased.
+- FTS5 uses SQLite's `bm25()` ranking; the query is an OR over tokens.
+- Index writes happen when a turn is stored; existing docs are backfilled at startup.
+- Recent-turn context is filtered so previous fallback strings do not poison chat.
+- Raw history is not replaced by summaries in the current Mac app.
+- Historical v14 Python runtime is a reference implementation, not the mobile deployment target.
 
 ## Cross-platform runtime
 
 Target stack:
 
 ```text
-UI: React or static web UI in a Tauri 2 shell
+UI: static web UI in a Tauri 2 shell
 Core: Rust
 Inference: llama.cpp + GGUF
-Memory: SQLite + BM25
+Memory: SQLite + FTS5
 ```
 
-The same GGUF model is used on macOS, Android, iPhone and iPad.  
-Platform builds and signing are separate; iOS/iPad builds need Xcode and a signing identity.
+The same GGUF model is used on macOS, Android, iPhone and iPad.
+Platform builds and signing are separate; the current verified Luna-1215 build
+is macOS. Android/iOS need rebuilding with the new model.
 
 ## Repository boundaries
 
-- `web/`: Chatbox-style UI prototype.
+- `web/`: Chatbox-style UI.
 - `scripts/`: model conversion and release helpers.
-- `docs/`: build and platform notes.
+- `docs/`: build, benchmark, and platform notes.
 - `models/`: manifests only; GGUF weights go to GitHub Releases.
 
-## Reference runtime
+## Current Mac app behavior
 
-The current v14 Python runtime lives in the local working directory while the Rust core is being built. It is not meant to be the final four-platform runtime.
+- `SYSTEM_QUERY` decides whether to emit `<search>`.
+- `SYSTEM_READER` answers only from retrieved snippets.
+- `SYSTEM_CHAT` is neutral (not a fixed persona).
+- Exact echo and unsupported recollection claims are rejected by an output guard.
+- The “first message in this session” question reads the first user turn directly.
+- A prebuilt runtime is installed at `/Applications/Luna-1215.app`.

@@ -1,174 +1,158 @@
-# Luna-Ultra-1214
+# Luna-1215
 
-> 一个本地优先的长期记忆聊天应用。模型、推理、SQLite 记忆库和界面都在本机。
+> 本地 3B 聊天模型 + 隐藏长期记忆 + macOS App
+> 仓库历史名：`Luna-Ultra-1214`；当前模型与 App 版本：**Luna-1215**
 
-**Status: work in progress.** 当前仓库先固定模型格式、界面和构建方向；跨平台二进制构建仍在进行。模型权重不放进 Git，放在 GitHub Releases。
+Luna-1215 是一个本地优先的 3B 中文聊天模型。它不依赖原生长上下文窗口，而是自己判断什么时候需要旧记忆，在用户看不到的情况下查询 SQLite/FTS5，再回答。
 
-## UI 预览
+这也意味着它有明确的取舍：**记忆能力比同规模通用模型强，日常聊天的自然度不如 Qwen2.5-3B/7B 原始底座。**
 
-![Luna app running on macOS](docs/app-chat-test3.png)
-
-
-![Chatbox-style UI prototype](docs/ui-preview.png)
-
-当前是静态 UI 原型；状态显示“连接已断开”表示还没接本地 API。
-
-## 目标
+## 状态
 
 ```text
-用户只看到聊天
-模型自己决定是否需要旧记忆
-SQLite 保存长期对话
-界面仿 Chatbox（风格像，不复制品牌/资产）
-Mac / iPhone / iPad / Android 四端统一
+模型：Luna-1215，3B，Q4_K_M GGUF，约 1.8GB
+macOS：已构建并验证，Apple Silicon 原生运行
+Android：代码路径存在，当前 Release 仍是旧 v14 构建
+iPhone / iPad：Xcode 工程存在，当前未用 Luna-1215 重新构建
 ```
 
-## 不是
+## 特性
 
-```text
-不是原生 1M 注意力模型
-不是把长期记忆全部烤进权重
-不是搜索工具
-不是记忆管理员
-```
-
-Luna-Ultra-1214 的模型权重负责聊天、搜索决策和 Reader；SQLite/BM25 负责外部记忆。
+- 本地 llama.cpp + GGUF，不联网
+- 模型先判断是否需要记忆检索，必要时输出隐藏搜索
+- SQLite + FTS5 持久索引，索引不放在内存里每次重建
+- 对用户隐藏 `<search>` 标签
+- 1,000,000 条外部记忆记录压力测试
+- 身份、简单算术、普通聊天、最近上下文分别处理
+- 输出校验：拒绝原样复读和无依据的“你刚才说……”
+- 原生上下文上限 32,768；**不是原生 1M token 上下文模型**
 
 ## 架构
 
 ```text
-┌──────────────────────────┐
-│ Chatbox 风格前端          │
-│ 会话列表 / 聊天 / 模型状态 │
-└────────────┬─────────────┘
-             │ local only
-┌────────────▼─────────────┐
-│ Rust 核心                 │
-│ 搜索动作解析 / 记忆路由    │
-│ SQLite + BM25            │
-└────────────┬─────────────┘
-             │ llama.cpp
-┌────────────▼─────────────┐
-│ GGUF 模型                 │
-│ Q4_K_M，约 1.8GB           │
-└──────────────────────────┘
+Chatbox 风格前端（Tauri 2）
+        │
+Rust 核心
+ ├─ 最近对话 / 会话第一条消息 / 上下文判定
+ ├─ 模型输出校验
+ ├─ 搜索动作解析
+ ├─ SQLite docs
+ └─ SQLite FTS5（持久 BM25 检索）
+        │
+llama.cpp + GGUF
+        │
+Luna-1215-Q4_K_M.gguf
 ```
 
-统一推理：**llama.cpp + GGUF**。  
-桌面端、Android、iPhone/iPad 使用同一模型格式；平台打包和签名由各平台工具完成。
-
-## 最低设备要求
-
-| 平台 | 架构 | 内存 | 系统 | 存储 |
-| --- | --- | ---: | --- | ---: |
-| macOS | Apple Silicon | 16GB 推荐 | macOS 13+ | 5GB 可用 |
-| iPhone / iPad | Apple Silicon | 8GB | iOS 17+ | 4GB 可用 |
-| Android | arm64 | 8GB | Android 11+ | 4GB 可用 |
-
-3B Q4_K_M 模型约 1.8GB；应用安装包约 2.5GB 级。低内存设备需要真机测试。
-
-## 开源与分发
+外部记忆流程：
 
 ```text
-Git 仓库：源码、测试、构建脚本
-GitHub Releases：GGUF 模型 + Mac app + Android APK + iOS Xcode 工程
+用户发言
+  → 模型判断是否需要旧记忆
+  → 需要时生成搜索词
+  → FTS5 从 SQLite 持久索引检索
+  → Reader 只根据检索片段回答
+  → 最终回复不暴露搜索过程
 ```
 
-GitHub Release 单文件上限按 2GB 设计；如果最终 app 超过限制，使用分卷压缩，或把模型作为独立 release asset，由应用首次启动导入。
+## 实测
 
-当前还没有正式 Release。所有已构建的实验产物都在本地，不会误提交进 Git。
+测试机：Apple M5 Pro，64GB；单机结果，不代表所有设备。
 
-## iOS / iPad
+### 日常聊天
 
-[At build notes](docs/ios.md)
-
-Xcode 工程已生成；当前机器缺完整 Xcode，未本地编译。
-
-## Release staging
-
-本地已准备：
+20 条通用中文问题，同一中性 system prompt，Qwen2.5-7B 做 1–5 分评审：
 
 ```text
-Mac app zip
-Android APK split parts
-Q4_K_M GGUF
-iOS Xcode project zip
-SHA256SUMS
+Qwen2.5-3B-Instruct    4.45
+Qwen2.5-7B-Instruct    4.30
+Hermes-4-14B           4.10
+Luna-1215              3.75
+v14                    1.40
 ```
 
-详见 [docs/release.md](docs/release.md)。
+Hermes-4-14B 的 20 条输出都带 `<|im_end|>`/`<think>` 标签；评审未给这些标签扣分。这个表不是人工评审，也不能代表长对话。
 
-## GitHub Actions
+### 40 题记忆 QA
 
-手动触发 `Build apps` workflow，传入 Release tag（默认 v0.1.0），即可在 CI 构建：
+同一组 TimlMemBench 中文记忆题，把 memory items 直接放入 prompt，不经过外部检索：
 
 ```text
-macOS .app
-Android aarch64 debug APK
-iOS simulator build (needs a macOS runner with Xcode)
+v14                    F1 0.520，22/40
+Luna-1215              F1 0.485，21/40
+Qwen2.5-7B-Instruct    F1 0.400，10/40
+Qwen2.5-3B-Instruct    F1 0.343，4/40
+Hermes-4-14B           F1 0.277，3/40
 ```
 
-workflow 文件：`.github/workflows/build.yml`
+### 长期记忆检索
 
-## Android
+官方 BM25 引擎：
 
-[Android build notes](docs/android.md)
+```text
+100,000 条记录：top1 20/20，重启后 20/20，p50 约 443ms
+1,000,000 条记录：top1 20/20，重启后 20/20，p50 约 4.9s
+1,000,000 条数据库：约 6.09GB
+```
 
-![Android app running](docs/android-final.png)
+当前 App 使用的 FTS5 持久索引：
 
-单 APK 约 1.9GB，包含模型；Android 14 arm64 模拟器已验证能启动并回答。
+```text
+1,000,000 条记录：top1 20/20，数据库约 616MB，查询 p50 约 1.3s
+```
 
-## Hidden-search memory test
+`1,000,000` 是**记录条数**，不是 token 数。按合成语料平均约 62.7 tokens/记录估算，1M tokens 约等于 16k 条记录；100k 条记录约等于 627 万 tokens。
 
-已验证：旧事实不在最近 10 条对话里时，Mac app 仍能通过 SQLite/BM25 内部搜索回答。
+完整过程和口径见 [对比测评](docs/Luna-Ultra-1214-comparison-report.md)。
 
-详见 [docs/memory-search-test.md](docs/memory-search-test.md)。
+## 不是
 
-## 对比测试与介绍
+```text
+不是原生 1M token 上下文模型
+不是把长期记忆全部烤进权重
+不是通用搜索工具
+不是聊天能力与 Qwen2.5-3B 完全一致的模型
+```
 
-- [同机对比测试报告](docs/Luna-Ultra-1214-comparison-report.md)
-- [项目介绍文字](docs/Luna-Ultra-1214-intro.md)
+## 已知限制
+
+- 日常聊天自然度比 Qwen2.5-3B/7B 低，短句、模糊输入时仍可能复读或接不上。
+- 输出校验是工程兜底，不是根治。
+- 1M 指的是外部记忆记录数，不是原生上下文 token 数。
+- 40 题规模偏小；评审模型是本地 Qwen2.5-7B 之一，存在评审偏差。
+- Android / iOS 还没有用 Luna-1215 重新构建。
+- 小模型的时间状态、冲突记忆、多证据任务仍没有完全解决。
+
+## macOS App
+
+已构建的 App：
+
+```text
+/Applications/Luna-1215.app
+```
+
+模型已内置于 App；`Luna-1215-Q4_K_M.gguf` 也可以单独加载。
+
+## 构建
+
+```bash
+pnpm install
+pnpm tauri build --bundles app
+```
+
+详见 [构建说明](docs/build.md) 和 [架构](docs/architecture.md)。
+
+## 许可证
+
+- 本项目新增代码与训练代码：**Apache-2.0**，见 `LICENSE`。
+- Qwen2.5-3B-Instruct 底座、Luna-L1-Ultra-3B 与 Luna-1215 权重，以及包含权重的安装包：**Qwen Research License Agreement**，仅非商业用途；见 `LICENSE-QWEN-RESEARCH.txt` 和 `MODEL_LICENSE.md`。
+- 商业使用 Qwen 底座或其衍生权重，需要向 Alibaba Cloud 单独申请授权。
+- 必须保留：*Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
+- **Improved using Qwen.**
+
+## 项目介绍
+
+- [项目介绍](docs/Luna-Ultra-1214-intro.md)
 - [English introduction](docs/Luna-Ultra-1214-intro-en.md)
-
-## 构建状态
-
-- [x] v14 转为 GGUF
-- [x] 生成 Q4_K_M GGUF（约 1.8GB）
-- [x] Tauri 2 壳（macOS 已构建）
-- [x] Rust llama.cpp 核心 + SQLite/BM25 初版
-- [x] llama.cpp 统一推理（Q4_K_M GGUF）
-- [ ] Chatbox 风格 UI 联调
-- [ ] macOS build
-- [x] Android debug APK（emulator 验证）
-- [x] iOS/iPad Xcode 工程（已生成，未本机构建）
-- [ ] GitHub Actions 自动构建
-
-## 模型转换
-
-转换脚本在 `scripts/convert_v14_to_gguf.sh`。转换只使用**副本**，不会修改 v14 原源码或桌面备份包。
-
-当前本地产物：
-
-```text
-Luna-Ultra-1214-v14-Q4_K_M.gguf   ≈ 1.8GB
-SHA-256:
-b5cc1ffccdcec415fd35b35f493c913cdf49d3f1a65d7e0399b0f8bec83c3d2d
-```
-
-## 许可
-
-- 本项目代码和本项目发布的模型权重/构建：Apache-2.0，见 `LICENSE`。
-- `llama.cpp`：MIT。
-- `Tauri`：Apache-2.0 / MIT。
-- TimlMemBench 数据：CC BY 4.0，见 `THIRD_PARTY_NOTICES.md`。
-
-> 第三方组件（llama.cpp、Tauri、TimlMemBench）保留各自许可证；本项目新增代码与发布构建按 Apache-2.0 提供。
-
-## 当前不宣称
-
-```text
-不宣称四端已完成
-不宣称界面已经像素级复刻 Chatbox
-不宣称 iOS/iPad 已签名可安装
-不宣称长期记忆治理能力已经全部解决
-```
+- [对比测评](docs/Luna-Ultra-1214-comparison-report.md)
+- [隐藏搜索测试](docs/memory-search-test.md)

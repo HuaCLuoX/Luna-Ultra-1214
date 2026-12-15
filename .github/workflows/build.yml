@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Release tag containing split GGUF model assets
+        description: Release tag containing the Luna-1215 GGUF model asset
         required: false
-        default: v0.1.0
+        default: v0.2.0
         type: string
 
 jobs:
@@ -25,16 +25,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src-tauri/resources /tmp/luna-model
-          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-Ultra-1214-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
-          cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf' --dir /tmp/luna-model --clobber
+          cp /tmp/luna-model/Luna-1215-Q4_K_M.gguf src-tauri/resources/model.gguf
       - run: pnpm tauri build --bundles app
       - uses: actions/upload-artifact@v4
         with:
-          name: Luna-Ultra-1214-macOS
-          path: src-tauri/target/release/bundle/macos/Luna-Ultra-1214.app
+          name: Luna-1215-macOS
+          path: src-tauri/target/release/bundle/macos/Luna-1215.app
 
   Android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      NDK_HOME: /usr/local/lib/android/sdk/ndk/23.2.8568313
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -46,29 +50,26 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - name: Install Android SDK packages
-        env:
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           SDK="$ANDROID_SDK_ROOT"
-          yes | "$SDK/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          "$SDK/cmdline-tools/16.0/bin/sdkmanager" "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -20
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -path '*/bin/sdkmanager' -type f 2>/dev/null | head -1)"
+          echo "sdkmanager: $SDKMANAGER"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "ndk;23.2.8568313" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -20
       - run: pnpm install
       - name: Download model
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src-tauri/resources /tmp/luna-model
-          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-Ultra-1214-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
-          cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf' --dir /tmp/luna-model --clobber
+          cp /tmp/luna-model/Luna-1215-Q4_K_M.gguf src-tauri/resources/model.gguf
       - name: Build Android debug APK
         run: pnpm tauri android build --debug --apk --target aarch64
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
-          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/23.2.8568313
       - uses: actions/upload-artifact@v4
         with:
-          name: Luna-Ultra-1214-Android
+          name: Luna-1215-Android
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
 
   iOSSimulator:
@@ -88,6 +89,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src-tauri/resources /tmp/luna-model
-          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-Ultra-1214-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
-          cat /tmp/luna-model/Luna-Ultra-1214-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf' --dir /tmp/luna-model --clobber
+          cp /tmp/luna-model/Luna-1215-Q4_K_M.gguf src-tauri/resources/model.gguf
       - run: pnpm tauri ios build --debug --target aarch64-sim

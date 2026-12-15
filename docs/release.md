@@ -1,39 +1,59 @@
 # Release assets
 
-This directory is generated locally and is not committed to Git.
+GitHub Release assets are not stored in Git. The current release targets
+`Luna-1215` (v0.2.0). The previous `v0.1.0` release contains historical v14
+assets.
 
-Planned GitHub Release assets:
+## Planned Luna-1215 assets
 
 | Asset | Size | Notes |
 | --- | ---: | --- |
-| `Luna-Ultra-1214-macOS.zip` | ~1.7GB | macOS Apple Silicon Tauri app, model included |
-| `Luna-Ultra-1214-Android-debug.apk.part00` | ~1.9GB | Android aarch64 debug APK split part 1 |
-| `Luna-Ultra-1214-Android-debug.apk.part01` | ~258MB | split part 2 |
-| `Luna-Ultra-1214-Q4_K_M.gguf` | ~1.8GB | standalone model |
-| `Luna-Ultra-1214-iOS-Xcode-project.zip` | ~216KB | Xcode project, no model inside |
-| `SHA256SUMS` | small | checksums |
+| `Luna-1215.zip.part00` | < 2GB | final package split, part 1 |
+| `Luna-1215.zip.part01` | < 2GB | final package split, part 2 |
+| `SHA256SUMS` | small | checksums and license notes |
 
-To reconstruct the Android APK:
+Final package contents:
+
+```text
+Luna-1215.app
+Luna-1215-Q4_K_M.gguf
+adapter/
+README.md
+LICENSE / LICENSE-QWEN-RESEARCH.txt / NOTICE / MODEL_LICENSE.md
+```
+
+The Android APK and iOS Xcode project in the old v0.1.0 release were built
+against v14. They have not yet been rebuilt for Luna-1215.
+
+## Reconstruct the final zip
 
 ```bash
-cat Luna-Ultra-1214-Android-debug.apk.part00 \
-    Luna-Ultra-1214-Android-debug.apk.part01 \
-    > Luna-Ultra-1214-Android-debug.apk
+cat Luna-1215.zip.part00 Luna-1215.zip.part01 > Luna-1215.zip
 ```
 
 ## Checksums
 
-See `SHA256SUMS`.
+See `SHA256SUMS` in the release.
 
-## Before publishing the model
+## Model license
 
-Confirm that the Luna-L1-Ultra-3B base model license permits redistribution.
-If not, publish source code and conversion scripts only. `Luna-Ultra-1214`
-weights are derived from the base model and are not automatically covered by
-this repository's Apache-2.0 code license.
+- New project code and training code: Apache-2.0 (`LICENSE`).
+- Qwen/Qwen2.5-3B-Instruct base weights: Qwen Research License, non-commercial.
+- Luna-L1-Ultra-3B, Luna-Ultra-1214 (v14) and Luna-1215 weights, and builds
+  containing them: Qwen Research License, non-commercial.
+- Commercial use of the Qwen base or derivative weights requires a separate
+  license from Alibaba Cloud.
+- Include `LICENSE-QWEN-RESEARCH.txt` and `NOTICE` with every model/build
+  distribution.
+- Required attribution: "Qwen is licensed under the Qwen RESEARCH LICENSE
+  AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved."
+- Improved using Qwen.
 
 ## GitHub upload limits
 
-GitHub Release assets have a per-file size limit. The Android APK is split for
-that reason. Upload each `partNN` file separately and keep this note in the
-release description.
+GitHub Release assets have a per-file size limit below 2GB. The final package
+is split into `partNN` files. Upload each part separately and keep the
+reconstruction command above in the release description.
+
+The repository's `v0.1.0` assets are historical. Do not describe them as the
+current Luna-1215 build.

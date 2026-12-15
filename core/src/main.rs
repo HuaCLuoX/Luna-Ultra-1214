@@ -5,6 +5,6 @@ fn main() -> anyhow::Result<()> {
     let path = PathBuf::from(args.get(1).expect("model path"));
     let user = args.get(2).cloned().unwrap_or_else(|| "你叫什么名字？".into());
     let engine = Engine::load(&path, 2048)?;
-    println!("{}", engine.generate("你是 Luna-Ultra-1214，由 Stellae Vanae 制作的本地轻量模型。回答自然简洁。", &user, 96)?);
+    println!("{}", engine.generate("你是 Luna-1215，由 Stellae Vanae 制作的本地轻量模型。回答自然简洁。", &user, 96)?);
     Ok(())
 }

@@ -1,7 +1,7 @@
 [package]
 name = "luna-app"
 version = "0.1.0"
-description = "Luna-Ultra-1214 local memory chat"
+description = "Luna-1215 local memory chat"
 authors = ["Stellae Vanae"]
 license = "Apache-2.0"
 repository = ""
