@@ -12,7 +12,7 @@ Luna-1215 是一个本地优先的 3B 中文聊天模型。它不依赖原生长
 ```text
 模型：Luna-1215，3B，Q4_K_M GGUF，约 1.8GB
 macOS：已构建并验证，Apple Silicon 原生运行
-Android：代码路径存在，当前 Release 仍是旧 v14 构建
+Android：代码路径存在；v0.2.0 Release 尚未提供重新构建的 Android 包
 iPhone / iPad：Xcode 工程存在，当前未用 Luna-1215 重新构建
 ```
 
@@ -156,3 +156,7 @@ pnpm tauri build --bundles app
 - [English introduction](docs/Luna-Ultra-1214-intro-en.md)
 - [对比测评](docs/Luna-Ultra-1214-comparison-report.md)
 - [隐藏搜索测试](docs/memory-search-test.md)
+
+## 下载
+
+模型、Mac App 和最终打包见 [Releases](https://github.com/HuaCLuoX/Luna-Ultra-1214/releases)。
