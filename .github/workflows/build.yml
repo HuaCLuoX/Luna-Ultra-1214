@@ -25,8 +25,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src-tauri/resources /tmp/luna-model
-          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf' --dir /tmp/luna-model --clobber
-          cp /tmp/luna-model/Luna-1215-Q4_K_M.gguf src-tauri/resources/model.gguf
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
+          cat /tmp/luna-model/Luna-1215-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - run: pnpm tauri build --bundles app
       - uses: actions/upload-artifact@v4
         with:
@@ -63,8 +63,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src-tauri/resources /tmp/luna-model
-          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf' --dir /tmp/luna-model --clobber
-          cp /tmp/luna-model/Luna-1215-Q4_K_M.gguf src-tauri/resources/model.gguf
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
+          cat /tmp/luna-model/Luna-1215-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - name: Build Android debug APK
         run: pnpm tauri android build --debug --apk --target aarch64
       - uses: actions/upload-artifact@v4
@@ -89,6 +89,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src-tauri/resources /tmp/luna-model
-          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf' --dir /tmp/luna-model --clobber
-          cp /tmp/luna-model/Luna-1215-Q4_K_M.gguf src-tauri/resources/model.gguf
+          gh release download "${{ inputs.release_tag }}" -R "${{ github.repository }}" --pattern 'Luna-1215-Q4_K_M.gguf.part*' --dir /tmp/luna-model --clobber
+          cat /tmp/luna-model/Luna-1215-Q4_K_M.gguf.part* > src-tauri/resources/model.gguf
       - run: pnpm tauri ios build --debug --target aarch64-sim

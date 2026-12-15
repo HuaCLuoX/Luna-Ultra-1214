@@ -4,12 +4,12 @@ GitHub Release assets are not stored in Git. The current release targets
 `Luna-1215` (v0.2.0). The previous `v0.1.0` release contains historical v14
 assets.
 
-## Planned Luna-1215 assets
+## Luna-1215 assets
 
 | Asset | Size | Notes |
 | --- | ---: | --- |
-| `Luna-1215.zip.part00` | < 2GB | final package split, part 1 |
-| `Luna-1215.zip.part01` | < 2GB | final package split, part 2 |
+| `Luna-1215-Q4_K_M.gguf.partNN` | ~100MB each | standalone model, split for upload |
+| `Luna-1215.zip.partNN` | ~100MB each | final package, split for upload |
 | `SHA256SUMS` | small | checksums and license notes |
 
 Final package contents:
@@ -22,13 +22,14 @@ README.md
 LICENSE / LICENSE-QWEN-RESEARCH.txt / NOTICE / MODEL_LICENSE.md
 ```
 
-The Android APK and iOS Xcode project in the old v0.1.0 release were built
-against v14. They have not yet been rebuilt for Luna-1215.
+The old v0.1.0 release was removed. The Android APK and iOS Xcode project
+were built against v14 and were not rebuilt for Luna-1215.
 
 ## Reconstruct the final zip
 
 ```bash
-cat Luna-1215.zip.part00 Luna-1215.zip.part01 > Luna-1215.zip
+cat Luna-1215-Q4_K_M.gguf.part* > Luna-1215-Q4_K_M.gguf
+cat Luna-1215.zip.part* > Luna-1215.zip
 ```
 
 ## Checksums
