@@ -1,0 +1,32 @@
+[
+  {
+    "model": "Qwen2.5-1.5B-Instruct",
+    "seconds": 1.13,
+    "tokens": 256,
+    "tok_s": 225.8
+  },
+  {
+    "model": "Qwen2.5-3B-Instruct",
+    "seconds": 2.08,
+    "tokens": 256,
+    "tok_s": 122.9
+  },
+  {
+    "model": "Luna-Ultra-1214",
+    "seconds": 2.11,
+    "tokens": 256,
+    "tok_s": 121.5
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "seconds": 4.03,
+    "tokens": 256,
+    "tok_s": 63.6
+  },
+  {
+    "model": "Hermes-4-14B-abliterated",
+    "seconds": 7.96,
+    "tokens": 256,
+    "tok_s": 32.1
+  }
+]
