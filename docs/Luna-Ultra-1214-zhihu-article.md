@@ -1,5 +1,7 @@
 # 把 1M 上下文拿掉之后：Luna-Ultra-1214 的 3B 本地长期记忆实验
 
+> Historical v14 draft. The current model is Luna-1215; see [`README.md`](../README.md) and [`Luna-Ultra-1214-comparison-report.md`](Luna-Ultra-1214-comparison-report.md) for current numbers. The "1M not tested" note in this draft is superseded by the 1M-record retrieval tests.
+
 仓库：https://github.com/HuaCLuoX/Luna-Ultra-1214
 
 > 一个 3B 聊天模型，不靠原生 1M 注意力，而是让模型自己决定什么时候去检索旧记忆。
